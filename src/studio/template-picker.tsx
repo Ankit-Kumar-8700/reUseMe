@@ -19,7 +19,6 @@ export type BuiltInTemplate = 'blank' | 'portfolio-single' | 'portfolio-multipag
 
 const categories = [
   'Portfolio and personal', 'Business and services', 'Store and commerce', 'Technology and apps', 'Food and hospitality',
-  'Health and wellness', 'Education', 'Events, booking and travel', 'Media and community', 'Platforms and listings',
 ] as const
 type Category = typeof categories[number]
 type Template = {
@@ -82,6 +81,10 @@ const catalog: Record<string, Template> = {
     layoutLabel: 'Corporate layout', multi: 'Separate Services, About, and Contact pages', choices: ['corporate-single','corporate-multipage'] },
 }
 
+const populatedCategories = categories.filter((category) =>
+  Object.values(catalog).some((template) => template.category === category),
+)
+
 export default function TemplatePicker({ templates, apply, editDraft, remove, close }: {
   templates: SavedTemplate[]
   apply: (template: BuiltInTemplate | SavedTemplate) => void
@@ -127,7 +130,6 @@ export default function TemplatePicker({ templates, apply, editDraft, remove, cl
           <strong>{item.name}</strong><span>{item.description}</span>
         </button>)}
       </div>}
-      {!matching.length && <p>No templates in this category yet.</p>}
       {template && <label className="structure-field">{template.layoutLabel}
         <select value={layout} onChange={(event) => setLayout(event.target.value as typeof layout)}>
           <option value="single">{t('Single page')}</option><option value="multi">{t(template.multi)}</option>
@@ -139,7 +141,7 @@ export default function TemplatePicker({ templates, apply, editDraft, remove, cl
         <strong>{t('Blank site')}</strong><span>{t('Start with an empty page.')}</span><ChevronRight size={16} />
       </button>
       <div className="template-category-grid" aria-label={t('Template categories')}>
-        {categories.map((name) => <button type="button" key={name} className="button secondary-button"
+        {populatedCategories.map((name) => <button type="button" key={name} className="button secondary-button"
           onClick={() => { setCategory(name); setBuiltIn(undefined); setLayout('single') }}>
           <Folder size={16} /><span>{t(name)}</span><ChevronRight size={14} />
         </button>)}
