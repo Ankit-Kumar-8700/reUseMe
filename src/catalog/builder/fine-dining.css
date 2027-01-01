@@ -1,0 +1,69 @@
+.builder-site[data-builder-style=fine-dining][data-font=editorial] {
+  font-family: Raleway, system-ui, sans-serif;
+  --heading-font: 'Cormorant Garamond', Georgia, serif;
+}
+.builder-site[data-builder-style=fine-dining] { overflow-wrap: anywhere; }
+.builder-site[data-builder-style=fine-dining][data-spacing=standard] { --builder-flow: clamp(2.5rem, 7vw, 6.5rem); }
+.builder-site[data-builder-style=fine-dining] :is(h1,h2) { font-weight: 500; text-wrap: balance; }
+.builder-site[data-builder-style=fine-dining] .builder-campaign {
+  margin-inline: calc(-1 * var(--builder-edge));
+  --campaign-ink: #f6eee2;
+  --campaign-shade: #15100c;
+}
+.builder-site[data-builder-style=fine-dining] .builder-campaign-copy h1 {
+  color: inherit;
+  font-size: calc(clamp(3.85rem,9vw,8.6rem) * var(--builder-type,1));
+  letter-spacing: -.055em;
+  line-height: .91;
+}
+.builder-site[data-builder-style=fine-dining] .builder-campaign-copy .builder-badge {
+  border-color: currentColor;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.builder-site[data-builder-style=fine-dining] .builder-campaign-copy .builder-BTN1 { background: var(--page-primary); color: var(--builder-on-primary); }
+.builder-site[data-builder-style=fine-dining] .builder-price-list { width: min(100%, 52rem); margin-inline: auto; }
+.builder-site[data-builder-style=fine-dining] .builder-menu-item-name { align-items: baseline; }
+.builder-site[data-builder-style=fine-dining] .builder-menu-item { border-block-end: 1px solid var(--builder-line); padding-block: 1rem; }
+.builder-site[data-builder-style=fine-dining] .builder-menu-item-name strong { font-family: var(--heading-font); font-size: 1.5rem; }
+.builder-site[data-builder-style=fine-dining] .builder-block[data-block-kind=TEXT1] > .builder-text {
+  margin-inline: auto;
+  max-width: 44rem;
+  font-size: clamp(1rem,2.4vw,1.35rem);
+}
+.builder-site[data-builder-style=fine-dining] .builder-block[data-block-kind=RULE] > hr {
+  width: min(82%, 48rem);
+  margin-inline: auto;
+  border: 0;
+  border-block-start: 1px solid var(--page-primary);
+}
+.builder-site[data-builder-style=fine-dining] .builder-story-rows > .builder-group:not([data-arrangement]) {
+  gap: var(--layout-gap,clamp(1.5rem,6vw,5rem));
+}
+.builder-site[data-builder-style=fine-dining] .builder-story-rows[data-story-layout=stacked] > .builder-group:not([data-arrangement]) {
+  max-width: min(100%, 38rem);
+  margin-inline: auto;
+}
+@media (width >= 640px) {
+  .builder-site[data-builder-style=fine-dining] .builder-story-rows[data-story-layout=alternating]:not([data-arrangement]):has(> .builder-image):has(> .builder-pull-quote) {
+    display: grid;
+    grid-template-columns: minmax(0, .86fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--layout-gap,clamp(1.5rem,6vw,5rem));
+  }
+}
+.builder-site[data-builder-style=fine-dining] .builder-CAR5 .builder-slide img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--element-ratio,16 / 9);
+}
+.builder-site[data-builder-style=fine-dining] .builder-FORM5 label { font-size: max(1rem, 1.05em); }
+@media (width < 640px) {
+  .builder-site[data-builder-style=fine-dining] .builder-campaign { align-items: center; }
+  .builder-site[data-builder-style=fine-dining] .builder-campaign-copy { justify-items: center; text-align: center; width: 100%; }
+  .builder-site[data-builder-style=fine-dining] :is(.builder-stories,.builder-FOOT2) { text-align: center; }
+  .builder-site[data-builder-style=fine-dining] :is(.builder-price-list,.builder-carousel,.builder-form) > h2 { text-align: center; }
+  .builder-site[data-builder-style=fine-dining] .builder-FORM5 :is(.builder-question-controls,button[type=submit]) { width: 100%; }
+  .builder-site[data-builder-style=fine-dining] .builder-question-controls > button { flex: 1; }
+  .builder-site[data-builder-style=fine-dining] .builder-FOOT2 { padding-block-end: 5.5rem; }
+}

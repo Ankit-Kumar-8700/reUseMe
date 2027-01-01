@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Design your website in reUseMe Studio and download the source as HTML or React." />
+    <meta name="theme-color" content="#fbfaff" />
+    <title>reUseMe · Build your site. Keep the code.</title>
+    <link rel="stylesheet" href="/src/landing/landing.css" />
+  </head>
+  <body>
+    <svg class="icon-definitions" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5zM2 12l10 5 10-5M2 17l10 5 10-5" /></symbol>
+      <symbol id="icon-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="6" rx="1" /><rect x="3" y="13" width="7" height="8" rx="1" /><rect x="14" y="13" width="7" height="8" rx="1" /></symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7" /></symbol>
+      <symbol id="icon-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></symbol>
+      <symbol id="icon-down" viewBox="0 0 24 24"><path d="M12 5v14m7-7-7 7-7-7" /></symbol>
+      <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18" /></symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" /></symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4m-4 4v2" /></symbol>
+    </svg>
+    <a class="landing-skip" href="#main">Skip to content</a>
+    <header class="landing-header">
+      <div class="landing-container header-inner">
+        <a class="brand-name" href="./" aria-label="reUseMe home"><span><svg class="landing-icon" width="19" height="19" aria-hidden="true"><use href="#icon-layers" /></svg></span>reUseMe<b>.</b></a>
+        <nav aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#export">Export formats</a></nav>
+        <a class="landing-button header-button" href="./studio/">Open Studio <svg class="landing-icon" width="15" height="15" aria-hidden="true"><use href="#icon-up-right" /></svg></a>
+      </div>
+    </header>
+    <main id="main">
+      <section class="landing-hero" aria-labelledby="hero-heading">
+        <div class="landing-container hero-inner">
+          <div class="hero-intro">
+            <p class="hero-label"><svg class="landing-icon" width="14" height="14" aria-hidden="true"><use href="#icon-layout" /></svg> Visual website builder</p>
+            <h1 id="hero-heading">Build your site.<br /><em>Keep the code.</em></h1>
+            <p class="hero-description">Design a website in your browser, preview it on any screen, and download the complete project to run on your own.</p>
+            <div class="hero-actions">
+              <a class="landing-button main-button" href="./studio/">Open Studio <svg class="landing-icon" width="18" height="18" aria-hidden="true"><use href="#icon-arrow" /></svg></a>
+              <a class="how-link" href="#how-it-works">How it works <svg class="landing-icon" width="15" height="15" aria-hidden="true"><use href="#icon-down" /></svg></a>
+            </div>
+          </div>
+          <figure class="studio-preview">
+            <div class="preview-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>reUseMe Studio</span><span class="preview-symbol"><svg class="landing-icon" width="14" height="14" aria-hidden="true"><use href="#icon-code" /></svg></span></div>
+            <img src="/src/landing/assets/studio-preview.png" alt="reUseMe Studio showing a blank website and its page settings" width="1440" height="900" fetchpriority="high" />
+          </figure>
+        </div>
+      </section>
+      <section class="landing-container workflow" id="how-it-works">
+        <h2>From layout to download</h2>
+        <div class="step-grid">
+          <article class="step">
+            <span class="step-icon"><svg class="landing-icon" width="21" height="21" aria-hidden="true"><use href="#icon-layout" /></svg></span>
+            <h3>Start with a blank site</h3><p>Keep it to a single page or add more pages and arrange your navigation.</p>
+          </article>
+          <article class="step">
+            <span class="step-icon"><svg class="landing-icon" width="21" height="21" aria-hidden="true"><use href="#icon-layers" /></svg></span>
+            <h3>Make it yours</h3><p>Edit your site details and page titles, then check your layout on desktop, tablet, and mobile.</p>
+          </article>
+          <article class="step">
+            <span class="step-icon"><svg class="landing-icon" width="21" height="21" aria-hidden="true"><use href="#icon-download" /></svg></span>
+            <h3>Download your project</h3><p>Get your source code, assets, and a README with everything you need to run it.</p>
+          </article>
+        </div>
+      </section>
+      <section class="landing-container export-section" id="export" aria-labelledby="export-heading">
+        <div>
+          <h2 id="export-heading">Choose the source you want.</h2>
+          <p>Export plain HTML, a React/Vite project in JavaScript or TypeScript, or a Python project using Flask or FastAPI. Each ZIP includes setup instructions.</p>
+          <p class="privacy-note"><svg class="landing-icon" width="15" height="15" aria-hidden="true"><use href="#icon-lock" /></svg> Edits stay in this tab until you save a project file.</p>
+        </div>
+        <a class="landing-button main-button" href="./studio/">Open Studio <svg class="landing-icon" width="18" height="18" aria-hidden="true"><use href="#icon-arrow" /></svg></a>
+      </section>
+    </main>
+    <footer class="landing-footer">
+      <div class="landing-container footer-inner">
+        <a class="brand-name" href="./" aria-label="reUseMe home"><span><svg class="landing-icon" width="19" height="19" aria-hidden="true"><use href="#icon-layers" /></svg></span>reUseMe<b>.</b></a>
+        <a href="./studio/">Open Studio <svg class="landing-icon" width="14" height="14" aria-hidden="true"><use href="#icon-up-right" /></svg></a>
+      </div>
+    </footer>
+  </body>
+</html>

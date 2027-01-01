@@ -1,0 +1,23 @@
+{
+  "name": "generated-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "^24.0.0 || >=26.0.0" },
+  "scripts": {
+    "dev": "vite --configLoader runner",
+    "build": "tsc --noEmit && vite build --configLoader runner && vite build --configLoader runner --ssr src/server.tsx --outDir .prerender && node scripts/prerender.mjs",
+    "preview": "vite preview --configLoader runner"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

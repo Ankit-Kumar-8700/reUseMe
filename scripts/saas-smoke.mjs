@@ -1,0 +1,210 @@
+import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+import { createRequire } from 'node:module'
+import JSZip from 'jszip'
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+import { addElement, settings } from './studio-controls.mjs'
+
+const require = createRequire(import.meta.url)
+const studio = await preview({ configFile: false, preview: { host: '127.0.0.1', port: 0 } })
+const studioUrl = new URL('studio/', studio.resolvedUrls.local[0]).href
+const browser = await chromium.launch({ executablePath: process.env.BROWSER_PATH || undefined })
+let files = new Map()
+const types = { html: 'text/html', css: 'text/css', js: 'text/javascript', webp: 'image/webp', ttf: 'font/ttf', woff2: 'font/woff2' }
+const server = createServer(async (request, response) => {
+  const route = new URL(request.url, 'http://localhost').pathname.slice(1) || 'index.html'
+  const file = files.get(route)
+  if (!file) return response.writeHead(404).end()
+  response.setHeader('Content-Type', types[route.split('.').at(-1)] || 'application/octet-stream')
+  response.end(await file.async('nodebuffer'))
+})
+await new Promise((done) => server.listen(0, '127.0.0.1', done))
+const origin = 'http://127.0.0.1:' + server.address().port
+const exact = (scope, role, name) => scope.getByRole(role, { name, exact: true })
+
+async function exportSite(editor) {
+  await exact(editor, 'button', 'Export ZIP').click()
+  const acknowledge = editor.getByRole('checkbox', { name: /reviewed these warnings/ })
+  if (await acknowledge.count()) await acknowledge.check()
+  const download = editor.waitForEvent('download')
+  await exact(editor, 'button', 'Download ZIP').click()
+  const chunks = []
+  for await (const chunk of await (await download).createReadStream()) chunks.push(chunk)
+  const zip = await JSZip.loadAsync(Buffer.concat(chunks), { checkCRC32: true })
+  return new Map(Object.values(zip.files).filter((file) => !file.dir).map((file) => [file.name.split('/').slice(1).join('/'), file]))
+}
+
+try {
+  for (const multi of [false, true]) {
+    const editor = await browser.newPage({ viewport: { width: 1490, height: 920 }, reducedMotion: 'reduce' })
+    await editor.goto(studioUrl)
+    await exact(editor, 'button', 'Templates').click()
+    const picker = exact(editor, 'dialog', 'Start with a template')
+    await exact(picker, 'button', 'Technology and apps').click()
+    await picker.getByRole('button', { name: /^SaaS Landing/ }).click()
+    if (multi) await picker.getByLabel('SaaS layout').selectOption('multi')
+    await exact(picker, 'button', 'Use template').click()
+    const canvas = editor.frameLocator('iframe[title="Website preview"]')
+    await canvas.locator('#saas-hero h1').waitFor()
+    await canvas.locator('#saas-hero h1').click()
+    await editor.getByLabel('Title', { exact: true }).fill('Give every launch a clear path to done.')
+    await exact(canvas, 'heading', 'Give every launch a clear path to done.').waitFor()
+    await exact(editor, 'button', 'Pages').click()
+    await editor.getByLabel('Mesh cycle (seconds)', { exact: true }).fill('32')
+    await editor.getByLabel('Animate gradient mesh', { exact: true }).uncheck()
+    await canvas.locator('body[data-mesh-animated="false"]').waitFor({ state: 'attached' })
+    await editor.getByLabel('Animate gradient mesh', { exact: true }).check()
+    const animatedMesh = canvas.locator('body[data-mesh-animated="true"][style*="32s"]')
+    assert.equal(await animatedMesh.evaluate((node) => node.style.getPropertyValue('--mesh-cycle')), '32s')
+    await exact(editor, 'button', 'Elements').click()
+    const selectedElement = editor.getByLabel('Selected element', { exact: true })
+    await selectedElement.selectOption('saas-praise')
+    await settings(editor, 'Animation').click()
+    await editor.getByText('Individual column speeds', { exact: true }).click()
+    await editor.getByLabel('Column 2 cycle (seconds)', { exact: true }).fill('36')
+    await canvas.locator('#saas-praise [data-wall-column-duration="36"]').waitFor({ state: 'attached' })
+    if (multi) await editor.getByLabel('Preview page', { exact: true }).selectOption('saas-features-page')
+    await selectedElement.selectOption('saas-workflows')
+    await settings(editor, 'Animation').click()
+    await editor.getByLabel('Time per tab (seconds)', { exact: true }).fill('3')
+    await editor.getByLabel('Accordion below (px)', { exact: true }).fill('850')
+    await canvas.locator('#saas-workflows[data-workflow-interval="3"][data-workflow-breakpoint="850"]').waitFor({ state: 'attached' })
+    if (multi) await editor.getByLabel('Preview page', { exact: true }).selectOption('saas-pricing-page')
+    await selectedElement.selectOption('saas-faq')
+    await settings(editor, 'Animation').click()
+    await editor.getByLabel('Animate opening and closing', { exact: true }).uncheck()
+    await canvas.locator('#saas-faq[data-accordion-motion="false"]').waitFor({ state: 'attached' })
+    await editor.getByLabel('Animate opening and closing', { exact: true }).check()
+    await editor.getByLabel('Transition duration (ms)', { exact: true }).fill('470')
+    await canvas.locator('#saas-faq[data-accordion-motion="true"][style*="470ms"]').waitFor({ state: 'attached' })
+    files = await exportSite(editor)
+    await editor.close()
+
+    const page = await browser.newPage({ viewport: { width: 1280, height: 850 }, reducedMotion: 'reduce' })
+    const errors = []
+    const requests = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    page.on('request', (request) => { if (request.method() === 'POST') requests.push(request.url()) })
+    const routes = ['/', ...(multi ? ['/pages/features.html', '/pages/pricing.html', '/pages/contact.html'] : [])]
+    for (const width of [360, 768, 1280]) {
+      await page.setViewportSize({ width, height: 850 })
+      for (const path of routes) {
+        const response = await page.goto(origin + path)
+        assert.equal(response.status(), 200, path)
+        assert.equal(await page.locator('main h1').count(), 1, path)
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path + ' at ' + width)
+        if (width === 1280) {
+          await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
+          const violations = await page.evaluate(async () => (await window.axe.run({
+            runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa'] },
+          })).violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)]))
+          assert.deepEqual(violations, [], path)
+        }
+      }
+    }
+
+    await page.goto(origin)
+    const hero = page.locator('#saas-hero')
+    await exact(hero, 'heading', 'Give every launch a clear path to done.').waitFor()
+    assert.equal(await hero.locator('h1').evaluate((node) => getComputedStyle(node).fontFamily.split(',')[0].replace(/['"]/g, '')), 'Inter Tight')
+    assert.equal(await page.locator('body').getAttribute('data-ambient'), 'mesh')
+    assert.equal(await hero.locator('h1 span').evaluate((node) => getComputedStyle(node).animationName), 'none')
+    assert.equal(await page.locator('body').evaluate((node) => getComputedStyle(node, '::before').animationName), 'none')
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    assert.equal(await page.locator('body').evaluate((node) => getComputedStyle(node, '::before').animationDuration), '32s')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await exact(hero, 'button', 'Start free').click()
+    const demo = exact(page, 'dialog', 'Free workspace demo')
+    await demo.getByText(/does not create an account/).waitFor()
+    assert.equal(await demo.locator('input, form').count(), 0)
+    await page.keyboard.press('Escape')
+    await demo.waitFor({ state: 'hidden' })
+
+    if (multi) await page.goto(origin + '/pages/features.html')
+    const workflow = page.locator('#saas-workflows')
+    await exact(workflow, 'tab', 'Plan').focus()
+    await page.keyboard.press('ArrowRight')
+    assert.equal(await exact(workflow, 'tab', 'Build').getAttribute('aria-selected'), 'true')
+    await exact(workflow, 'tabpanel', 'Build').getByText('Organize tasks by status', { exact: true }).waitFor()
+    const charts = page.locator('#saas-features [data-chart]')
+    assert.equal(await charts.count(), 2)
+    await charts.first().locator('summary').click()
+    await charts.first().locator('dd').filter({ hasText: /^18$/ }).waitFor()
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.reload()
+    await page.locator('#saas-workflows').evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await page.mouse.move(2, 2)
+    await workflow.locator('[role=tab][aria-selected=true]').filter({ hasText: 'Build' }).waitFor({ timeout: 8000 })
+    await exact(workflow, 'tab', 'Report').click()
+    await exact(workflow, 'button', 'Play tabs').waitFor()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 849, height: 850 })
+    await workflow.locator('[data-workflow-controls]').waitFor({ state: 'hidden' })
+    assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Report')
+    await workflow.locator('summary').filter({ hasText: /^Plan$/ }).click()
+    await workflow.getByText('Assign owners and dates', { exact: true }).waitFor()
+    assert.equal(await workflow.locator('details[open]').count(), 1)
+    await page.setViewportSize({ width: 850, height: 850 })
+    await exact(workflow, 'tab', 'Plan').waitFor()
+    assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Plan')
+
+    await page.setViewportSize({ width: 360, height: 850 })
+    if (multi) await page.goto(origin + '/pages/pricing.html')
+    const prices = page.locator('#saas-pricing')
+    const team = prices.locator('[data-plan-featured]')
+    assert.equal(await prices.locator('.builder-period-cards h3').first().textContent(), 'Team')
+    await exact(prices, 'button', 'Yearly').click()
+    await team.getByText('$16 / month, yearly', { exact: true }).waitFor()
+    await team.getByText('Save 20%', { exact: true }).waitFor()
+    await page.keyboard.press('Tab')
+    assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Try Team')
+    await page.setViewportSize({ width: 1280, height: 850 })
+    await prices.locator('.builder-period-cards h3').first().filter({ hasText: /^Starter$/ }).waitFor()
+    assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Try Team')
+    await team.getByText('$16 / month, yearly', { exact: true }).waitFor()
+    await page.setViewportSize({ width: 360, height: 850 })
+    await prices.locator('.builder-period-cards h3').first().filter({ hasText: /^Team$/ }).waitFor()
+    await page.keyboard.press('Enter')
+    await demo.waitFor()
+    await page.keyboard.press('Escape')
+    const faq = page.locator('#saas-faq')
+    const summaries = faq.locator('summary')
+    await summaries.nth(0).click()
+    await summaries.nth(1).click()
+    assert.equal(await faq.locator('details[open]').count(), 1)
+    assert.equal(await faq.locator('details[open] summary').textContent(), 'What changes when I choose yearly billing?')
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    assert.equal(await faq.locator('.builder-accordion-symbol').first().evaluate((node) =>
+      getComputedStyle(node, '::after').transitionDuration), '0.47s')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    assert.equal(await faq.locator('.builder-accordion-symbol').first().evaluate((node) =>
+      getComputedStyle(node, '::after').transitionDuration), '0s')
+    if (multi) await page.goto(origin + '/pages/contact.html')
+    assert.equal(await page.locator('#saas-contact form').getAttribute('action'), null)
+
+    await page.setViewportSize({ width: 1280, height: 850 })
+    await page.goto(origin)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const wall = page.locator('#saas-praise')
+    const wallColumns = wall.locator('.builder-wall-columns > *')
+    assert.equal(await wallColumns.nth(1).evaluate((node) => getComputedStyle(node).animationDuration), '36s')
+    assert.equal(await wallColumns.first().evaluate((node) => getComputedStyle(node).animationDuration), '24s')
+    await exact(wall, 'button', 'Pause testimonials').click()
+    assert.equal(await wall.locator('.builder-wall-columns > *').first().evaluate((node) => getComputedStyle(node).animationPlayState), 'paused')
+    assert.deepEqual(requests, [])
+    assert.deepEqual(errors, [])
+    await page.close()
+  }
+  const blank = await browser.newPage({ reducedMotion: 'reduce' })
+  await blank.goto(studioUrl)
+  for (const kind of ['HEAD4', 'INFO14', 'INFO20', 'TST3']) await addElement(blank, kind)
+  const canvas = blank.frameLocator('iframe[title="Website preview"]')
+  for (const kind of ['HEAD4', 'INFO14', 'INFO20', 'TST3']) await canvas.locator('[data-component="' + kind + '"]').waitFor({ state: 'attached' })
+  await blank.close()
+  console.log('SaaS Studio edits, Blank elements, dashboard, responsive workflow, pricing, demos and accessible exports verified.')
+} finally {
+  await browser.close()
+  await new Promise((done) => server.close(done))
+  await new Promise((done) => studio.httpServer.close(done))
+}

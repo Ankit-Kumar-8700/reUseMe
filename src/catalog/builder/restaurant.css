@@ -1,0 +1,77 @@
+.builder-site[data-builder-style=restaurant][data-font=editorial] {
+  --heading-font: 'DM Serif Display', Georgia, serif;
+  font-family: 'DM Sans', system-ui, sans-serif;
+}
+.builder-site[data-builder-style=restaurant][data-spacing=standard] { --builder-flow: clamp(2.75rem,6vw,6.5rem); }
+.builder-site[data-builder-style=restaurant][data-spacing=spacious] { --builder-flow: clamp(4rem,8vw,8.5rem); }
+.builder-site[data-builder-style=restaurant] :focus-visible { outline-width: 3px; }
+.builder-site[data-builder-style=restaurant] .builder-full-photo {
+  place-items: center start; text-align: start; border-radius: var(--element-radius,1.5rem); padding: clamp(1.25rem,6vw,5.5rem);
+}
+.builder-site[data-builder-style=restaurant] .builder-full-photo-copy { justify-items: start; width: min(100%,39rem); }
+.builder-site[data-builder-style=restaurant] .builder-full-photo-media::after {
+  background: linear-gradient(100deg,rgb(28 14 9 / var(--full-photo-veil)),rgb(28 14 9 / .64) 42%,rgb(28 14 9 / .12));
+}
+.builder-site[data-builder-style=restaurant] .builder-full-photo h1 {
+  font-size: calc(clamp(2.65rem,7vw,6.8rem) * var(--builder-type,1)); line-height: .97; text-wrap: balance;
+}
+.builder-site[data-builder-style=restaurant][data-font=editorial] :is(h1,h2,h3,.builder-brand) { font-weight: 400; }
+.builder-site[data-builder-style=restaurant] .builder-full-photo .builder-BTN2 {
+  border-color: #fff8ef; background: #291911cc; color: #fff8ef;
+}
+.builder-site[data-builder-style=restaurant] .builder-full-photo :focus-visible { outline-color: #fff8ef; }
+.builder-site .builder-full-photo [data-hero-scroll-cue] {
+  margin-block-start: .6rem; color: #fff8ef; background: #291911cc; border-color: #fff8ef80;
+}
+.store-mosaic-grid [data-builder-overlay] > .builder-preview { justify-self: end; max-width: 100%; z-index: 1; }
+.builder-site[data-builder-style=restaurant] .store-mosaic-grid [data-builder-overlay] > .builder-preview > button {
+  color: #fff8ef; background: #291911; border-color: #fff8ef;
+}
+.builder-booking-stage {
+  display: grid; gap: .7rem; margin: 0; padding: 0; border: 0; min-width: 0;
+}
+.builder-booking-stage legend { padding: 0; margin-block-end: .7rem; font-weight: 750; }
+.builder-photo-pair:not([data-arrangement],[data-position-grid]) { display: flex; align-items: center; isolation: isolate; }
+.builder-photo-pair:not([data-arrangement],[data-position-grid]) > .builder-image {
+  flex: 0 1 calc(50% + var(--photo-overlap) / 2); min-inline-size: 0;
+}
+.builder-photo-pair:not([data-arrangement],[data-position-grid]) > .builder-image + .builder-image {
+  margin-inline-start: calc(-1 * var(--photo-overlap)); margin-block-start: clamp(1rem,5vw,4rem);
+}
+.builder-stories .builder-photo-pair > .builder-image img, .builder-photo-pair > .builder-image img {
+  aspect-ratio: var(--element-ratio,4 / 5); object-fit: var(--element-fit,cover);
+  border: .25rem solid var(--page-paper); border-radius: var(--element-radius,1rem);
+}
+.builder-site .builder-menu-tabs .builder-tab-list {
+  flex-wrap: nowrap; max-width: 100%; gap: .25rem; overflow-x: auto;
+  overscroll-behavior-inline: contain; scrollbar-width: thin; padding: .55rem;
+}
+.builder-site .builder-menu-tabs [role=tab] { flex: 0 0 auto; white-space: nowrap; }
+.builder-menu-tabs [role=tabpanel] > h3 { margin-block-end: .35rem; }
+.builder-price-list { display: grid; gap: .75rem; min-inline-size: 0; }
+.builder-price-list > div { display: grid; gap: .15rem; }
+.builder-menu-item {
+  min-inline-size: 0; padding-block: .95rem; border-block-end: 1px solid var(--builder-line);
+  display: grid; gap: .35rem; overflow-wrap: anywhere;
+}
+.builder-menu-item-name { display: grid; grid-template-columns: auto minmax(.5rem,1fr) auto; align-items: baseline; gap: .55rem; }
+.builder-menu-item-name strong { font-size: 1.12em; }
+.builder-price-leader { border-block-end: 2px dotted var(--builder-line); }
+.builder-course-number { font-variant-numeric: tabular-nums; color: var(--page-primary); font-weight: 700; }
+.builder-menu-item-name[data-numbered-course] { grid-template-columns: auto minmax(0,1fr); }
+.builder-menu-item-name[data-numbered-course]:has(.builder-price-leader) { grid-template-columns: auto auto minmax(.5rem,1fr) auto; }
+.builder-menu-price { font-weight: 650; }
+.builder-pairing { font-size: .9em; }
+.builder-pairing strong { margin-inline-end: .4em; }
+.builder-menu-item ul { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.builder-menu-item li {
+  background: color-mix(in srgb,var(--page-accent) 17%,var(--page-surface));
+  color: var(--page-ink); padding: .12rem .58rem; border-radius: 2rem; font-size: .86em;
+}
+.builder-site[data-builder-style=restaurant] .builder-form { margin-inline: auto; max-width: 52rem; }
+.builder-site[data-builder-style=restaurant]:has(.builder-FORM7 :is(input,textarea,select):focus) .builder-mobile-dock[data-dock-fixed=true] { visibility: hidden; }
+@media (width < 640px) {
+  .builder-site[data-builder-style=restaurant] .builder-full-photo-media::after {
+    background: linear-gradient(100deg,rgb(28 14 9 / var(--full-photo-veil)),rgb(28 14 9 / .6));
+  }
+}
